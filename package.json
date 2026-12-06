@@ -209,7 +209,7 @@
   "dependencies": {
     "async": "^3.2.6",
     "bikram-sambat": "^1.8.1",
-    "body-parser": "^2.3.0",
+    "body-parser": "^2.4.0",
     "bowser": "^2.14.1",
     "buffer-shims": "^1.0.0",
     "cht-nootils": "^4.2.0",
