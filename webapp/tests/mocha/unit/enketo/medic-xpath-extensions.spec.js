@@ -7,6 +7,24 @@ medicXpathExtensions.init(null, toBik_text, moment);
 const func = medicXpathExtensions.func;
 
 describe('medic-xpath-extensions', function () {
+  describe('z-score()', function () {
+    afterEach(function () {
+      medicXpathExtensions.init(null, toBik_text, moment);
+    });
+
+    it('returns zero when the z-score is exactly zero', function () {
+      medicXpathExtensions.init(() => 0, toBik_text, moment);
+      const result = func['z-score']('weight-for-age', 'female', 9, 3.4);
+      assert.deepEqual(result, { t: 'num', v: 0 });
+    });
+
+    it('returns an empty string when the z-score cannot be computed', function () {
+      medicXpathExtensions.init(() => undefined, toBik_text, moment);
+      const result = func['z-score']('weight-for-age', 'female', 9, 3.4);
+      assert.deepEqual(result, { t: 'str', v: '' });
+    });
+  });
+
   const wrapDate = (date) => {
     return { t: 'str', v: date };
   };

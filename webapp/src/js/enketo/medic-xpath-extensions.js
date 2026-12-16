@@ -210,7 +210,9 @@ module.exports = {
         return getValue(arg);
       });
       const result = zscoreUtil.apply(null, args);
-      if (!result) {
+      if (result === undefined || result === null) {
+        // 0 is a real z-score (the measurement sits on the median); only a result the
+        // utility could not compute maps to an empty string
         return XPR.string('');
       }
       return XPR.number(result);
