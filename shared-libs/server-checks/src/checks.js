@@ -1,6 +1,8 @@
 const request = require('@medic/couch-request');
 
 const MIN_COUCHDB_VERSION = { major: 3, minor: 3 };
+const CHT_BUILD_URL = '_node/_local/_config/cht/build';
+const CHT_BUILD_MARKER = 'cht-couchdb';
 const SYSTEM_DBS = [ '_users', '_replicator', '_global_changes' ];
 
 /* eslint-disable no-console */
@@ -97,14 +99,42 @@ const getCouchDbVersion = async (couchUrl) => {
   return response.version;
 };
 
+const isAtLeastMinVersion = (version) => {
+  const [ major, minor ] = version.split('.').map(Number);
+  if (major !== MIN_COUCHDB_VERSION.major) {
+    return major > MIN_COUCHDB_VERSION.major;
+  }
+  return minor >= MIN_COUCHDB_VERSION.minor;
+};
+
 const checkCouchDbVersion = async (couchUrl) => {
   const version = await getCouchDbVersion(couchUrl);
-  const [ major, minor ] = version.split('.').map(Number);
-  if (major < MIN_COUCHDB_VERSION.major || minor < MIN_COUCHDB_VERSION.minor) {
-    throw new Error(`CouchDB Version ${version} is not supported, minimum is ` + 
+  if (!isAtLeastMinVersion(version)) {
+    throw new Error(`CouchDB Version ${version} is not supported, minimum is ` +
                     `${MIN_COUCHDB_VERSION.major}.${MIN_COUCHDB_VERSION.minor}.0`);
   }
   console.log(`CouchDB Version: ${version}`);
+};
+
+const checkChtCouchDbBuild = async (couchUrl) => {
+  let build;
+  try {
+    build = await request.get({ url: `${couchUrl}${CHT_BUILD_URL}`, json: true });
+  } catch (err) {
+    if (err.status === 404) {
+      throw new Error('This CouchDB is not the CouchDB image shipped with the CHT: it does not report a CHT ' +
+                      `build at /${CHT_BUILD_URL}. Start the API against the CouchDB image that comes with the ` +
+                      'CHT, a stock CouchDB image is not supported.');
+    }
+    throw err;
+  }
+
+  if (build !== CHT_BUILD_MARKER) {
+    throw new Error(`Unexpected CouchDB build marker "${build}", expected "${CHT_BUILD_MARKER}". ` +
+                    'Start the API against the CouchDB image that comes with the CHT.');
+  }
+
+  console.log(`CouchDB build: ${build}`);
 };
 
 module.exports = {
@@ -114,4 +144,5 @@ module.exports = {
   checkCouchDbNoAdminPartyMode,
   checkCouchDbCluster,
   checkCouchDbSystemDbs,
+  checkChtCouchDbBuild,
 };
