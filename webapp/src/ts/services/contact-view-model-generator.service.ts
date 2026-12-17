@@ -296,7 +296,7 @@ export class ContactViewModelGeneratorService {
       .then(results => {
         const reports = results.filter(Boolean);
         if (reports.length !== results.length) {
-          console.warn(`searchService: sqkipped ${results.length - reports.length} report(s) that could not be loaded`);
+          console.warn(`searchService: skipped ${results.length - reports.length} report(s) that could not be loaded`);
         }
 
         reports.forEach(report => {

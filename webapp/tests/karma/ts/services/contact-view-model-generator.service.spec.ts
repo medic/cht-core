@@ -691,7 +691,7 @@ describe('ContactViewModelGenerator service', () => {
             expect(model.reports.map(report => report._id)).to.deep.equal([ 'cd', 'ab' ]);
             expect(model.reports.every(report => report.valid === true)).to.equal(true);
             expect(consoleWarn.callCount).to.equal(1);
-            expect(consoleWarn.args[0][0]).to.equal('Skipped 1 report(s) that could not be loaded');
+            expect(consoleWarn.args[0][0]).to.equal('searchService: skipped 1 report(s) that could not be loaded');
           });
       });
 
@@ -718,7 +718,7 @@ describe('ContactViewModelGenerator service', () => {
           .then(waitForModelToLoad)
           .then(model => {
             expect(model.reports).to.deep.equal([]);
-            expect(consoleWarn.args[0][0]).to.equal('Skipped 2 report(s) that could not be loaded');
+            expect(consoleWarn.args[0][0]).to.equal('searchService: skipped 2 report(s) that could not be loaded');
           });
       });
 
