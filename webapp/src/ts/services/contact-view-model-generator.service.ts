@@ -293,7 +293,12 @@ export class ContactViewModelGeneratorService {
 
     return this.searchService
       .search('reports', { subjectIds }, { include_docs: true, limit: this.LIMIT_SELECT_ALL_REPORTS })
-      .then(reports => {
+      .then(results => {
+        const reports = results.filter(Boolean);
+        if (reports.length !== results.length) {
+          console.warn(`searchService: sqkipped ${results.length - reports.length} report(s) that could not be loaded`);
+        }
+
         reports.forEach(report => {
           report.valid = !report.errors || !report.errors.length;
 

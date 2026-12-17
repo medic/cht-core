@@ -276,5 +276,25 @@ describe('GetDataRecords service', () => {
           expect(getSummariesService.getReports.callCount).to.equal(0);
         });
     });
+
+    it('keeps an empty slot for docs that cannot be found so results stay aligned with ids', () => {
+      allDocs.resolves({
+        rows: [
+          { key: '5', id: '5', doc: { _id: '5', name: 'five' } },
+          { key: '6', error: 'not_found' },
+          { key: '7', id: '7', value: { rev: '2-x', deleted: true }, doc: null },
+          { key: '8', id: '8', doc: { _id: '8', name: 'eight' } },
+        ] });
+
+      return service
+        .getReports([ '5', '6', '7', '8' ], { include_docs: true })
+        .then(actual => {
+          expect(actual.length).to.equal(4);
+          expect(actual[0]).to.deep.equal({ _id: '5', name: 'five' });
+          expect(actual[1]).to.equal(undefined);
+          expect(actual[2]).to.equal(null);
+          expect(actual[3]).to.deep.equal({ _id: '8', name: 'eight' });
+        });
+    });
   });
 });

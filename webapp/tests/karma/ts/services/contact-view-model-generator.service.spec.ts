@@ -672,6 +672,86 @@ describe('ContactViewModelGenerator service', () => {
         });
     });
 
+    describe('when the search returns reports that cannot be loaded', () => {
+      let consoleWarn;
+
+      beforeEach(() => {
+        consoleWarn = sinon.stub(console, 'warn');
+      });
+
+      it('skips undefined reports (allDocs not_found) instead of throwing', () => {
+        const report1 = { _id: 'ab', reported_date: 123 };
+        const report2 = { _id: 'cd', reported_date: 456 };
+        stubSearch([ report1, undefined, report2 ]);
+        stubGetDataRecordsService([]);
+
+        return runReportsTest([])
+          .then(waitForModelToLoad)
+          .then(model => {
+            expect(model.reports.map(report => report._id)).to.deep.equal([ 'cd', 'ab' ]);
+            expect(model.reports.every(report => report.valid === true)).to.equal(true);
+            expect(consoleWarn.callCount).to.equal(1);
+            expect(consoleWarn.args[0][0]).to.equal('Skipped 1 report(s) that could not be loaded');
+          });
+      });
+
+      it('skips null reports (deleted docs)', () => {
+        const report = { _id: 'ab', errors: [ { code: 'sys.missing_fields' } ] };
+        stubSearch([ null, report ]);
+        stubGetDataRecordsService([]);
+
+        return runReportsTest([])
+          .then(waitForModelToLoad)
+          .then(model => {
+            expect(model.reports.length).to.equal(1);
+            expect(model.reports[0]._id).to.equal('ab');
+            expect(model.reports[0].valid).to.equal(false);
+            expect(consoleWarn.callCount).to.equal(1);
+          });
+      });
+
+      it('returns no reports when none of them can be loaded', () => {
+        stubSearch([ undefined, null ]);
+        stubGetDataRecordsService([]);
+
+        return runReportsTest([])
+          .then(waitForModelToLoad)
+          .then(model => {
+            expect(model.reports).to.deep.equal([]);
+            expect(consoleWarn.args[0][0]).to.equal('Skipped 2 report(s) that could not be loaded');
+          });
+      });
+
+      it('still adds patient name and heading to the reports that loaded', () => {
+        childPerson.patient_id = '12345';
+        const report = { _id: 'ab', fields: { patient_id: childPerson.patient_id } };
+        const dataRecord = { _id: 'ab', validSubject: 'ac', subject: { value: 'ad' } };
+        stubSearch([ undefined, report ]);
+        stubGetDataRecordsService([ dataRecord ]);
+
+        return runReportsTest([ childPerson ])
+          .then(waitForModelToLoad)
+          .then(model => {
+            expect(model.reports.length).to.equal(1);
+            expect(model.reports[0].fields.patient_name).to.equal(childPerson.name);
+            expect(model.reports[0].heading).to.equal('ad');
+            expect(getDataRecordsService.getDocsSummaries.args[0][0]).to.deep.equal([ report ]);
+          });
+      });
+
+      it('does not warn when all reports load', () => {
+        stubSearch([ { _id: 'ab' } ]);
+        stubGetDataRecordsService([]);
+
+        return runReportsTest([])
+          .then(waitForModelToLoad)
+          .then(model => {
+            expect(model.reports.length).to.equal(1);
+            expect(consoleWarn.callCount).to.equal(0);
+          });
+      });
+    });
+
     it('adds heading to reports when an array of data records is returned', () => {
       const report = { _id: 'a' };
       const dataRecordA = { _id: 'a', validSubject: 'avs', subject: { value: 'asv' } };
