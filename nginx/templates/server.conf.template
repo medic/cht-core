@@ -8,15 +8,11 @@ proxy_set_header        X-Forwarded-Proto https;
 proxy_set_header        X-Forwarded-Host $server_name;
 
 location / {
-  client_max_body_size    1G;
-  if ($is_media_request = 0) {
-    rewrite ^ /__cht_limited_request last;
-  }
   proxy_pass              $upstream_endpoint;
 }
 
-# Non-media requests keep the default 32M limit
-location = /__cht_limited_request {
-  internal;
-  proxy_pass              $upstream_endpoint$request_uri;
+# Form attachments can be large media files, all other requests keep the default 32M limit
+location ~ ^/medic/form:[^/]+/. {
+  client_max_body_size    1G;
+  proxy_pass              $upstream_endpoint;
 }

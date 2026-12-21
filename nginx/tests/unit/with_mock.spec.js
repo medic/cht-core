@@ -113,16 +113,17 @@ describe('API Integration Tests', function () {
     const MB = 1024 * 1024;
     const DEFAULT_LIMIT = 32 * MB;
     const body = (size) => Buffer.alloc(size, 'a');
-    const post = (path, contentType, data) => apiRequest(HTTPS_BASE_URL + path, {
-      method: 'POST',
-      headers: contentType ? { 'Content-Type': contentType } : {},
+    const ATTACHMENT_PATH = '/medic/form%3Alarge/video/clip.mp4?rev=1-abc';
+    const put = (path, contentType, data) => apiRequest(HTTPS_BASE_URL + path, {
+      method: 'PUT',
+      headers: { 'Content-Type': contentType },
       body: data,
       signal: AbortSignal.timeout(15000),
     });
 
     // fetch can't send chunked bodies over HTTP/1.1 or a mismatched Content-Length
-    const rawPost = (headers, bytesToSend) => new Promise((resolve, reject) => {
-      const req = https.request(`${HTTPS_BASE_URL}/echo/doc`, { method: 'POST', headers, rejectUnauthorized: false });
+    const rawPut = (path, headers, bytesToSend) => new Promise((resolve, reject) => {
+      const req = https.request(HTTPS_BASE_URL + path, { method: 'PUT', headers, rejectUnauthorized: false });
       req.on('response', res => {
         res.resume();
         req.destroy();
@@ -136,51 +137,55 @@ describe('API Integration Tests', function () {
     });
 
     [
-      'application/json',
-      'application/json; charset=utf-8',
-      'text/plain',
-      'application/x-www-form-urlencoded',
-      'multipart/related; boundary=abc',
-      'application/octet-streamx',
-      undefined,
-    ].forEach(contentType => {
-      it(`should reject ${contentType || 'missing content type'} bodies over 32MB`, async () => {
-        const response = await post('/echo/doc', contentType, body(DEFAULT_LIMIT + 1));
-        expect(response.status).to.equal(413);
+      '/api/v1/records',
+      '/api/form%3Alarge/clip.mp4',
+      '/medic/_bulk_docs',
+      '/medic/form%3Alarge',
+      '/medic/form%3Alarge/',
+      '/medic/form%3Alarge/../_bulk_docs',
+      '/medic/some-report/clip.mp4',
+      '/medic/some-report/form%3Alarge/clip.mp4',
+      '/medic/_design/medic/clip.mp4',
+    ].forEach(path => {
+      it(`should reject bodies over 32MB for ${path} regardless of content type`, async () => {
+        // raw request because fetch resolves dot segments before sending
+        const status = await rawPut(
+          path,
+          { 'Content-Type': 'video/mp4', 'Content-Length': DEFAULT_LIMIT + 1 },
+          MB
+        );
+        expect(status).to.equal(413);
       });
     });
 
-    it('should reject chunked JSON bodies over 32MB', async () => {
-      const status = await rawPost({ 'Content-Type': 'application/json', 'Transfer-Encoding': 'chunked' }, DEFAULT_LIMIT + MB);
+    it('should reject chunked bodies over 32MB', async () => {
+      const headers = { 'Content-Type': 'video/mp4', 'Transfer-Encoding': 'chunked' };
+      const status = await rawPut('/medic/some-report/clip.mp4', headers, DEFAULT_LIMIT + MB);
       expect(status).to.equal(413);
     });
 
-    it('should proxy non-media bodies within 32MB with the original URI', async () => {
-      const path = '/echo/medic/a%2Fb%20c?rev=1-abc&x=%2F';
-      const response = await post(path, 'application/json', body(DEFAULT_LIMIT - MB));
+    it('should proxy bodies within 32MB with the original URI', async () => {
+      const path = '/medic/a%2Fb%20c?rev=1-abc&x=%2F';
+      const response = await put(path, 'application/json', body(DEFAULT_LIMIT - MB));
       expect(response.status).to.equal(200);
       expect(await response.text()).to.equal(path);
     });
 
     [
-      'image/jpeg',
-      'Image/PNG',
-      'video/mp4',
-      'audio/mpeg',
-      'application/octet-stream',
-      'application/octet-stream; charset=binary',
-      'application/pdf',
-    ].forEach(contentType => {
-      it(`should proxy ${contentType} bodies over 32MB`, async () => {
-        const path = '/echo/medic/doc/attachment?rev=1-abc';
-        const response = await post(path, contentType, body(DEFAULT_LIMIT + MB));
+      ATTACHMENT_PATH,
+      '/medic/form:large/clip.mp4?rev=1-abc',
+      '/medic/form%3Acontact%3Aperson%3Acreate/my%20clip.mp4?rev=1-abc',
+    ].forEach(path => {
+      it(`should proxy form attachments over 32MB with the original URI for ${path}`, async () => {
+        const response = await put(path, 'video/mp4', body(DEFAULT_LIMIT + MB));
         expect(response.status).to.equal(200);
         expect(await response.text()).to.equal(path);
       });
     });
 
-    it('should reject media bodies over 1GB', async () => {
-      const status = await rawPost({ 'Content-Type': 'video/mp4', 'Content-Length': 1024 * MB + 1 }, MB);
+    it('should reject form attachments over 1GB', async () => {
+      const headers = { 'Content-Type': 'video/mp4', 'Content-Length': 1024 * MB + 1 };
+      const status = await rawPut(ATTACHMENT_PATH, headers, MB);
       expect(status).to.equal(413);
     });
   });
