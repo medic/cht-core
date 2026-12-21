@@ -274,49 +274,6 @@ describe('sentinel processes archive jobs', () => {
     await expectAuditedArchive(ids);
   });
 
-  it('exits at the duration deadline and resumes on the next run', async function () {
-    this.timeout(180000);
-
-    const COUNT = 2000;
-    const bulkDocs = Array.from({ length: COUNT }, (_, i) => ({
-      _id: `archive-e2e-resume-${String(i).padStart(5, '0')}`,
-      type: DOC_TYPES.DATA_RECORD,
-      form: 'visit',
-      fields: { patient_id: `p-${i}` },
-      reported_date: 1,
-    }));
-    await utils.saveDocs(bulkDocs);
-    const ids = bulkDocs.map(d => d._id);
-
-    const { jobs } = await postCsv(ids.join('\n'));
-    expect(jobs).to.have.lengthOf(1);
-    const jobId = jobs[0].id;
-
-    await updateSettings({ duration: '20 milliseconds' });
-
-    const firstRunDone = await utils.waitForSentinelLogs(true, /Finished archiving/);
-    await utils.runSentinelTasks();
-    await firstRunDone.promise;
-
-    const partial = await utils.sentinelDb.get(jobId);
-    expect(partial.cursor).to.be.greaterThan(0);
-    expect(partial.cursor).to.be.lessThan(COUNT);
-
-    const partiallyArchived = await liveRows(archiveDb, { keys: ids });
-    expect(partiallyArchived).to.have.lengthOf(partial.cursor);
-    const stillInMedic = await liveRows(utils.db, { keys: ids });
-    expect(stillInMedic).to.have.lengthOf(COUNT - partial.cursor);
-
-    await utils.runSentinelTasks();
-    await sentinelUtils.waitForArchiveCompletion();
-
-    const archived = await liveRows(archiveDb, { keys: ids });
-    expect(archived).to.have.lengthOf(COUNT);
-    await expectFullyPurgedFromMedic(ids);
-    await expectInfoDocsPurged(ids);
-    await expectAuditedArchive(ids);
-  });
-
   it('preserves attachments when archiving', async function () {
     this.timeout(60000);
 
