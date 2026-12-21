@@ -240,7 +240,13 @@ const baseConfig = {
     if (fs.existsSync(browserLogPath)) {
       fs.unlinkSync(browserLogPath);
     }
-    await utils.prepServices();
+    try {
+      await utils.prepServices();
+    } catch (err) {
+      // wdio ignores any other error type and runs the specs anyway
+      const { SevereServiceError } = await import('webdriverio');
+      throw new SevereServiceError(err.stack);
+    }
   },
   /**
    * Gets executed before a worker process is spawned and can be used to initialise specific service
