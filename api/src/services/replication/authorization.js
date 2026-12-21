@@ -415,7 +415,7 @@ const addPrimaryContactsSubjects = async (authCtx, contacts) => {
   }
 
   if (usesReportDepth(authCtx)) {
-    primaryContactIds.forEach(primaryContactId => {
+    primaryContactIds.filter(id => contacts[id]).forEach(primaryContactId => {
       const parents = Object.entries(contacts)
         .filter(([, { primaryContact }]) => primaryContact === primaryContactId)
         .map(([id]) => id);
