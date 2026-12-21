@@ -243,9 +243,10 @@ const baseConfig = {
     try {
       await utils.prepServices();
     } catch (err) {
-      // wdio ignores any other error type and runs the specs anyway
-      const { SevereServiceError } = await import('webdriverio');
-      throw new SevereServiceError(err.stack);
+      // wdio ignores errors thrown here and runs the specs anyway
+      console.error('Failed to start services', err);
+      await utils.tearDownServices().catch(console.error);
+      process.exit(1);
     }
   },
   /**
