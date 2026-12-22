@@ -1476,7 +1476,7 @@ const createCluster = async (dataDir) => {
 
   await runCommand(
     `k3d cluster create ${PROJECT_NAME} ` +
-    `--port ${hostPort}:443@loadbalancer ` +
+    `--port 127.0.0.1:${hostPort}:443@loadbalancer ` +
     `--volume ${dataDir}:${K3D_DATA_PATH} --kubeconfig-switch-context=false ` +
     `--registry-use ${K3D_REPO()}`
   );
