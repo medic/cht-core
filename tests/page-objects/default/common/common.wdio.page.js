@@ -73,14 +73,17 @@ const isHamburgerMenuOpen = async () => {
   return await hamburgerMenuSelectors.closeSideBarMenu().isDisplayed();
 };
 
+// the sidebar closes on router navigation, which can land after the menu was opened
 const openHamburgerMenu = async () => {
-  if (!(await isHamburgerMenuOpen())) {
-    await closeFastActionList();
-    await closeReloadModal(false);
-    await hamburgerMenuSelectors.hamburgerMenu().click();
+  await browser.waitUntil(async () => {
+    if (!(await isHamburgerMenuOpen())) {
+      await closeFastActionList();
+      await closeReloadModal(false);
+      await hamburgerMenuSelectors.hamburgerMenu().click();
+    }
     await browser.pause(ELEMENT_DISPLAY_PAUSE);
-  }
-  await hamburgerMenuSelectors.closeSideBarMenu().waitForDisplayed();
+    return await isHamburgerMenuOpen();
+  }, { timeoutMsg: 'Hamburger menu did not stay open' });
 };
 
 const closeHamburgerMenu = async () => {

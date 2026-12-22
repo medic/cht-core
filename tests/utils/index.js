@@ -1423,14 +1423,27 @@ const createLogDir = async () => {
   await fs.promises.mkdir(logDirPath);
 };
 
+const logNginxPortUsage = async () => {
+  try {
+    await runCommand(`sudo -n ss -tanp '( sport = :80 or sport = :443 )'`);
+  } catch {
+    console.warn('Could not list the processes using ports 80 and 443');
+  }
+};
+
 const startServices = async () => {
   env.DB1_DATA = makeTempDir('ci-dbdata');
   env.DB2_DATA = makeTempDir('ci-dbdata');
   env.DB3_DATA = makeTempDir('ci-dbdata');
   env.COUCHDB_NOUVEAU_DATA = makeTempDir('ci-nouveaudata');
 
-  await dockerComposeCmd('up -d');
-  await waitForNginxContainerRunning();
+  try {
+    await dockerComposeCmd('up -d');
+    await waitForNginxContainerRunning();
+  } catch (err) {
+    await logNginxPortUsage();
+    throw err;
+  }
   const services = await dockerComposeCmd('ps -q');
   if (!services.length) {
     throw new Error('Errors when starting services');
@@ -1463,7 +1476,7 @@ const createCluster = async (dataDir) => {
 
   await runCommand(
     `k3d cluster create ${PROJECT_NAME} ` +
-    `--port ${hostPort}:443@loadbalancer ` +
+    `--port 127.0.0.1:${hostPort}:443@loadbalancer ` +
     `--volume ${dataDir}:${K3D_DATA_PATH} --kubeconfig-switch-context=false ` +
     `--registry-use ${K3D_REPO()}`
   );

@@ -117,9 +117,15 @@ describe('Contact details page.', () => {
       expect(pregnancyCardInfo.risk).to.equal('High risk');
     });
 
+    const loginAndOpenPatient = async () => {
+      await commonElements.reloadSession();
+      await loginPage.login(user);
+      await commonElements.goToPeople(patient._id, true);
+    };
+
     it('should not show reports when permission is disabled', async () => {
       await updatePermissions(ROLE, [], ['can_view_reports']);
-      await commonElements.sync({ expectReload: true, reload: true });
+      await loginAndOpenPatient();
       await waitForContactLoaded(true);
 
       expect(await contactPage.reportsCardSelectors.rhsReportListElement().isDisplayed()).to.equal(false);
@@ -129,7 +135,7 @@ describe('Contact details page.', () => {
 
     it('should not show tasks when permission is disabled', async () => {
       await updatePermissions(ROLE, ['can_view_reports'], ['can_view_tasks']);
-      await commonElements.sync({ reload: true, expectReload: true });
+      await loginAndOpenPatient();
       await waitForContactLoaded(false);
 
       expect(await contactPage.reportsCardSelectors.rhsReportListElement().isDisplayed()).to.equal(true);
