@@ -609,6 +609,11 @@ describe('mark_for_outbound', () => {
     beforeEach(() => startMockApp());
     afterEach(() => stopMockApp());
 
+    // the scheduled outbound task may retry the push and log the same error again
+    const expectLogs = (logs, ...regex) => {
+      regex.forEach(r => expect(logs.some(line => r.test(line)), `no log matching ${r}`).to.be.true);
+    };
+
     it('logs an error if mapping errors', () => {
       const report = makeReport();
       const config = {
@@ -638,9 +643,7 @@ describe('mark_for_outbound', () => {
         .then(() => utils.saveDoc(report))
         .then(() => sentinelUtils.waitForSentinel([report._id]))
         .then(() => collect())
-        .then(logs => {
-          expect(logs).to.have.lengthOf(1);
-        });
+        .then(logs => expectLogs(logs, new RegExp(`Mapping error.+${report._id}`)));
     });
 
     it('logs an error if the server returns !2xx', () => {
@@ -672,9 +675,7 @@ describe('mark_for_outbound', () => {
         .then(() => utils.saveDoc(report))
         .then(() => sentinelUtils.waitForSentinel([report._id]))
         .then(() => collect())
-        .then(logs => {
-          expect(logs).to.have.lengthOf(2);
-        });
+        .then(logs => expectLogs(logs, new RegExp(`Failed to push ${report._id}`), /body.+error response/));
     });
 
     it('logs an error if the server cannot be found', () => {
@@ -707,9 +708,7 @@ describe('mark_for_outbound', () => {
         .then(() => utils.saveDoc(report))
         .then(() => sentinelUtils.waitForSentinel([report._id]))
         .then(() => collect())
-        .then(logs => {
-          expect(logs).to.have.lengthOf(2);
-        });
+        .then(logs => expectLogs(logs, new RegExp(`Failed to push ${report._id}`), /cause.*ECONNREFUSED/));
     });
   });
 });
