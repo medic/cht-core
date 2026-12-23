@@ -66,12 +66,19 @@ const COUCH_USER_ID_PREFIX = PREFIXES.COUCH_USER;
 const COMPOSE_FILES = ['cht-core', 'cht-couchdb-cluster'];
 const COMPOSE_OVERRIDE_FILE = path.resolve(__dirname, '../cht-core-test.override.yml');
 const PERMANENT_TYPES = [DOC_TYPES.TRANSLATIONS, 'translations-backup', 'user-settings', 'info'];
-const db = new PouchDB(`${constants.BASE_URL}/${constants.DB_NAME}`, { auth });
-const sentinelDb = new PouchDB(`${constants.BASE_URL}/${constants.DB_NAME}-sentinel`, { auth });
-const usersDb = new PouchDB(`${constants.BASE_URL}/_users`, { auth });
-const logsDb = new PouchDB(`${constants.BASE_URL}/${constants.DB_NAME}-logs`, { auth });
-const auditDb = new PouchDB(`${constants.BASE_URL}/${constants.DB_NAME}-audit`, { auth });
-const archiveDb = new PouchDB(`${constants.BASE_URL}/${constants.DB_NAME}-archive`, { auth });
+const pouchOptions = {
+  auth,
+  fetch: (url, options) => {
+    options.headers.set('X-Forwarded-For', randomIp());
+    return PouchDB.fetch(url, options);
+  },
+};
+const db = new PouchDB(`${constants.BASE_URL}/${constants.DB_NAME}`, pouchOptions);
+const sentinelDb = new PouchDB(`${constants.BASE_URL}/${constants.DB_NAME}-sentinel`, pouchOptions);
+const usersDb = new PouchDB(`${constants.BASE_URL}/_users`, pouchOptions);
+const logsDb = new PouchDB(`${constants.BASE_URL}/${constants.DB_NAME}-logs`, pouchOptions);
+const auditDb = new PouchDB(`${constants.BASE_URL}/${constants.DB_NAME}-audit`, pouchOptions);
+const archiveDb = new PouchDB(`${constants.BASE_URL}/${constants.DB_NAME}-archive`, pouchOptions);
 const existingFeedbackDocIds = [];
 const KUBECTL_CONTEXT = `-n ${PROJECT_NAME} --context k3d-${PROJECT_NAME}`;
 

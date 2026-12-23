@@ -242,6 +242,22 @@ describe('server', () => {
       }
     };
 
+    // logs are streamed asynchronously, so wait until the request's haproxy entries have been collected
+    const getHaproxyRequests = async (collectApiLogs, collectHaproxyLogs, apiFilter, minCount) => {
+      const deadline = Date.now() + 10000;
+      let requests;
+      do {
+        const apiLog = (await collectApiLogs()).find(log => log.length && apiFilter.test(log));
+        const reqId = getReqId(apiLog);
+        requests = { reqId, entries: (await collectHaproxyLogs()).filter(entry => getReqId(entry) === reqId) };
+        if (reqId && requests.entries.length >= minCount) {
+          return requests;
+        }
+        await utils.delayPromise(100);
+      } while (Date.now() < deadline);
+      return requests;
+    };
+
     describe('for online users', () => {
       it('should propagate ID via proxy', async () => {
         const collectApiLogs = await utils.collectApiLogs(/\/_all_docs\?limit=1/);
@@ -267,15 +283,9 @@ describe('server', () => {
         const collectHaproxyLogs = await utils.collectHaproxyLogs(/.*/);
 
         const result = await utils.request({ path: '/api/v1/hydrate', qs: { doc_ids: [constants.USER_CONTACT_ID] }});
-        await utils.delayPromise(500); // wait for everything to get logged
-
-        const apiLogs = (await collectApiLogs()).filter(log => log.length);
-        const haproxyLogs = (await collectHaproxyLogs()).filter(log => log.length);
+        const { entries: haproxyRequests } = await getHaproxyRequests(collectApiLogs, collectHaproxyLogs, /hydrate/, 2);
 
         expect(result.length).to.equal(1);
-        const reqID = getReqId(apiLogs[0]);
-
-        const haproxyRequests = haproxyLogs.filter(entry => getReqId(entry) === reqID);
         // the user contact has no lineage, so hydration is a single doc read
         expect(haproxyRequests.length).to.equal(2);
         expect(haproxyRequests[0]).to.include('_session');
@@ -287,14 +297,10 @@ describe('server', () => {
         const collectHaproxyLogs = await utils.collectHaproxyLogs(/.*/);
 
         await utils.request({ path: '/api/couch-config-attachments' });
-        await utils.delayPromise(500); // wait for everything to get logged
+        const { entries: haproxyRequests } = await getHaproxyRequests(
+          collectApiLogs, collectHaproxyLogs, /couch-config-attachments/, 3
+        );
 
-        const apiLogs = (await collectApiLogs()).filter(log => log.length);
-        const haproxyLogs = (await collectHaproxyLogs()).filter(log => log.length);
-
-        const reqID = getReqId(apiLogs[0]);
-
-        const haproxyRequests = haproxyLogs.filter(entry => getReqId(entry) === reqID);
         expect(haproxyRequests.length).to.equal(3);
         expect(haproxyRequests[0]).to.include('_session');
         expect(haproxyRequests[1]).to.include('_session');
@@ -308,20 +314,14 @@ describe('server', () => {
         await utils.request({ path: '/api/couch-config-attachments' });
         await utils.request({ path: '/api/v1/hydrate', qs: { doc_ids: [constants.USER_CONTACT_ID] }});
 
-        const apiLogs = (await collectApiLogs()).filter(log => log.length);
-        const haproxyLogs = (await collectHaproxyLogs()).filter(log => log.length);
+        const { reqId: configReqId, entries: haproxyConfigReqs } = await getHaproxyRequests(
+          collectApiLogs, collectHaproxyLogs, /couch-config-attachments/, 3
+        );
+        const { reqId: hydrateReqId, entries: haproxyHydrateReqs } = await getHaproxyRequests(
+          collectApiLogs, collectHaproxyLogs, /hydrate/, 2
+        );
 
-        const configReqId = apiLogs
-          .filter(log => log.includes('couch-config-attachments'))
-          .map((log) => getReqId(log))[0];
-        const hydrateReqId = apiLogs
-          .filter(log => log.includes('hydrate'))
-          .map((log) => getReqId(log))[0];
-
-        const haproxyConfigReqs = haproxyLogs.filter(entry => getReqId(entry) === configReqId);
         expect(haproxyConfigReqs.length).to.equal(3);
-
-        const haproxyHydrateReqs = haproxyLogs.filter(entry => getReqId(entry) === hydrateReqId);
         expect(haproxyHydrateReqs.length).to.equal(2);
 
         expect(hydrateReqId).not.to.equal(configReqId);

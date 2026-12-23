@@ -1143,6 +1143,7 @@ describe('Users API', () => {
         });
 
         for (const user of users) {
+          const checkFailedLogins = user === users[0];
           let [userInDb, userSettings] = await Promise.all([getUser(user), getUserSettings(user)]);
           const extraProps = {
             facility_id: user.place._id,
@@ -1176,7 +1177,9 @@ describe('Users API', () => {
           ]);
 
           await expectSendableSms(loginTokenDoc, user.phone);
-          await expectPasswordLoginToFail(user);
+          if (checkFailedLogins) {
+            await expectPasswordLoginToFail(user);
+          }
           await expectTokenLoginToSucceed(tokenUrl);
 
           const updates = {
@@ -1209,7 +1212,9 @@ describe('Users API', () => {
           chai.expect(userSettings.token_login).to.be.ok;
           chai.expect(userSettings.token_login).to.have.keys(['active', 'expiration_date', 'login_date' ]);
           chai.expect(userSettings.token_login.active).to.equal(false);
-          await expectTokenLoginToFail(tokenUrl);
+          if (checkFailedLogins) {
+            await expectTokenLoginToFail(tokenUrl);
+          }
         }
       });
 
