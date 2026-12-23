@@ -185,6 +185,7 @@
     "patch-package": "^8.0.1",
     "postcss": "^8.5.29",
     "pouchdb-adapter-memory": "^9.0.0",
+    "puppeteer-core": "24.43.1",
     "raw-loader": "^4.0.2",
     "rewire": "^9.0.1",
     "rosie": "^2.1.0",
