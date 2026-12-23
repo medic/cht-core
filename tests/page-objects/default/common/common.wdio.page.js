@@ -86,7 +86,11 @@ const openHamburgerMenu = async () => {
   }, { timeoutMsg: 'Hamburger menu did not stay open' });
 };
 
+// the sidebar also closes when a modal opens, so it can already be closing when this is called
 const closeHamburgerMenu = async () => {
+  if (await isHamburgerMenuOpen()) {
+    await browser.pause(ELEMENT_DISPLAY_PAUSE);
+  }
   if (await isHamburgerMenuOpen()) {
     await hamburgerMenuSelectors.closeSideBarMenu().click();
   }

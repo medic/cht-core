@@ -113,9 +113,22 @@ describe('initial-replication', () => {
     expect(initalReplicationLog.complete).to.equal(true);
   };
 
-  const refreshAndWaitForAngular = async () => {
+  const getReplicationLog = () => browser.execute(async (id) => {
+    try {
+      return await globalThis.CHTCore.DB.get().get(id);
+    } catch (err) {
+      if (err.status === 404) {
+        return null;
+      }
+      throw err;
+    }
+  }, LOCAL_LOG);
+
+  const refreshAndAssertNoReplication = async () => {
+    const replicationLog = await getReplicationLog();
     await browser.refresh();
-    await commonPage.waitForAngularLoaded(3000);
+    await commonPage.waitForAngularLoaded();
+    expect(await getReplicationLog()).to.deep.equal(replicationLog);
   };
 
   before(async () => {
@@ -158,21 +171,21 @@ describe('initial-replication', () => {
     await validateReplication();
 
     // does not restart initial replication on refresh
-    await browser.refresh();
-    await commonPage.waitForAngularLoaded(3000);
+    await refreshAndAssertNoReplication();
 
     // supports reloading the page while offline
     await browser.throttleNetwork('offline');
-    await refreshAndWaitForAngular();
+    await refreshAndAssertNoReplication();
     await browser.throttleNetwork('online');
 
     // it should not restart initial replication if the local doc is missing on refresh
     await chtDbUtils.deleteDoc(LOCAL_LOG);
-    await refreshAndWaitForAngular();
+    expect(await getReplicationLog()).to.equal(null);
+    await refreshAndAssertNoReplication();
 
     // it should support reloading the page while offline
     await browser.throttle('offline');
-    await refreshAndWaitForAngular();
+    await refreshAndAssertNoReplication();
   });
 
   it('should support "disconnects"', async () => {
