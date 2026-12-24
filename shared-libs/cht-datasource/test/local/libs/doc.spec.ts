@@ -1,3 +1,4 @@
+import { DOC_TYPES } from '@medic/constants';
 import * as Doc from '../../../src/libs/doc';
 import sinon, { SinonStub } from 'sinon';
 import logger from '@medic/logger';
@@ -768,7 +769,7 @@ describe('local doc lib', () => {
 
   describe('createDoc', () => {
     const doc = {
-      type: 'contact',
+      type: DOC_TYPES.CONTACT,
       contact_type: 'person',
       name: 'Medic User',
       parent: {

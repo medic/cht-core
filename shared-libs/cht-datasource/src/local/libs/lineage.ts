@@ -28,7 +28,7 @@ import contactTypeUtils from '@medic/contact-types-utils';
 import { isEqual } from 'lodash';
 import { DOC_TYPES } from '@medic/constants';
 
-const isContactDoc = (doc: Doc): boolean => doc.type === 'contact'
+const isContactDoc = (doc: Doc): boolean => doc.type === DOC_TYPES.CONTACT
   || (isString(doc.type) && contactTypeUtils.HARDCODED_TYPES.includes(doc.type));
 
 // Walks a parent chain, emitting one id per link and stopping at the first link without an `_id`

@@ -10,7 +10,7 @@ const commonPage = require('@page-objects/default/common/common.wdio.page');
 const commonEnketoPage = require('@page-objects/default/enketo/common-enketo.wdio.page');
 const genericForm = require('@page-objects/default/enketo/generic-form.wdio.page');
 const contactPage = require('@page-objects/default/contacts/contacts.wdio.page');
-const { CONTACT_TYPES } = require('@medic/constants');
+const { CONTACT_TYPES, DOC_TYPES } = require('@medic/constants');
 
 const GEO_SUCCESS = {
   latitude: 1, longitude: 2, altitude: 3, accuracy: 4, altitudeAccuracy: 5, heading: 0, speed: 0
@@ -169,7 +169,7 @@ describe('HouseholdGeolocation widget - contact save pipeline', () => {
 
     const contactWithGeo = {
       _id: 'person-with-geo-existing',
-      type: 'contact',
+      type: DOC_TYPES.CONTACT,
       contact_type: 'person_with_geo',
       parent: { _id: healthCenter._id },
       name: 'Person With Existing Geo',

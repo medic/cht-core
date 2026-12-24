@@ -1,3 +1,5 @@
+const { DOC_TYPES } = require('@medic/constants');
+
 const  moment = require('moment');
 const sinon = require('sinon');
 const assert = require('chai').assert;
@@ -495,7 +497,7 @@ describe('patient registration', () => {
         reported_date: 1234,
         contact: {
           _id: 'julie', name: 'Julie', phone: '+1234',
-          parent: { _id: 'place', type: 'contact', contact_type: 'place' }
+          parent: { _id: 'place', type: DOC_TYPES.CONTACT, contact_type: 'place' }
         }
       };
 

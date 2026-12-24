@@ -23,6 +23,7 @@ const CONTACT_TYPES = {
 
 // Document Types
 const DOC_TYPES = {
+  CONTACT: 'contact',
   TOKEN_LOGIN: 'token_login',
   TRANSLATIONS: 'translations',
   DATA_RECORD: 'data_record',

@@ -19,6 +19,7 @@ import { EnketoComponent } from '@mm-components/enketo/enketo.component';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DuplicateContactsComponent } from '@mm-components/duplicate-contacts/duplicate-contacts.component';
 import { Contact, Qualifier } from '@medic/cht-datasource';
+import { DOC_TYPES } from '@medic/constants';
 import { TelemetryService } from '@mm-services/telemetry.service';
 import { CHTDatasourceService } from '@mm-services/cht-datasource.service';
 import { GeolocationService } from '@mm-services/geolocation.service';
@@ -258,7 +259,7 @@ export class ContactsEditComponent implements OnInit, OnDestroy, AfterViewInit {
     } else { // adding
       this.trackMetadata.action = 'add';
       this.contact = {
-        type: 'contact',
+        type: DOC_TYPES.CONTACT,
         contact_type: this.routeSnapshot.params?.type,
         parent: this.routeSnapshot.params?.parent_id || '',
       };

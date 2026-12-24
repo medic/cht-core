@@ -1382,7 +1382,7 @@ describe('Form service', () => {
 
       expect(result).to.deep.equal({ docId: 'main1', bulkDocsResult });
       expect(enketoService.saveContact)
-        .to.have.been.calledOnceWithExactly(enketoForm, { type: 'contact', contact_type: type });
+        .to.have.been.calledOnceWithExactly(enketoForm, { type: DOC_TYPES.CONTACT, contact_type: type });
       expect(getContact).to.not.have.been.called;
       expect(transitionsService.applyTransitions).to.have.been.calledOnceWithExactly(preparedDocs);
       expect(dbBulkDocs).to.have.been.calledOnceWithExactly(preparedDocs);

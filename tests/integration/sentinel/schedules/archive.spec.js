@@ -133,7 +133,7 @@ const waitForLogStatus = async (id, status) => {
 
 describe('sentinel processes archive jobs', () => {
   const fixtures = [
-    { _id: 'archive-e2e-contact', type: 'contact', name: 'Archived contact' },
+    { _id: 'archive-e2e-contact', type: DOC_TYPES.CONTACT, name: 'Archived contact' },
     { _id: 'archive-e2e-person', type: 'person', name: 'Archived person' },
     { _id: 'archive-e2e-clinic', type: 'clinic', name: 'Archived clinic' },
     { _id: 'archive-e2e-report', type: DOC_TYPES.DATA_RECORD, form: 'visit', reported_date: 1 },

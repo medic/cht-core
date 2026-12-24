@@ -6,7 +6,7 @@ const userFactory = require('@factories/cht/users/users');
 const { getRemoteDataContext, Qualifier, Contact } = require('@medic/cht-datasource');
 const { USER_ROLES } = require('@medic/constants');
 const { setAuth, removeAuth } = require('./auth');
-const { CONTACT_TYPES } = require('@medic/constants');
+const { CONTACT_TYPES, DOC_TYPES } = require('@medic/constants');
 
 describe('cht-datasource Contact', () => {
   // NOTE: this is a common word added to contacts to fetch them
@@ -514,7 +514,7 @@ describe('cht-datasource Contact', () => {
       // so a caller cannot get an id from the uuid path that `Contact.v1.get` then refuses to return.
       const unconfigured = utils.deepFreeze({
         _id: 'unconfigured-contact-type',
-        type: 'contact',
+        type: DOC_TYPES.CONTACT,
         contact_type: 'not_a_configured_contact_type',
         name: 'Unconfigured',
         phone: '0788888888',

@@ -6,6 +6,7 @@ const audit = require('@medic/audit');
 const request = require('@medic/couch-request');
 const environment = require('@medic/environment');
 const logger = require('@medic/logger');
+const { DOC_TYPES } = require('@medic/constants');
 
 // Mirrors of the module's internal sizing constants. The tests never overwrite these on the
 // module — batch behavior is exercised with realistically sized jobs instead.
@@ -853,7 +854,7 @@ describe('Sentinel archiving lib', () => {
 
       db.medic.allDocs.resolves({
         rows: [
-          { doc: { _id: 'c1', _rev: '1-a', type: 'contact', name: 'C' } },
+          { doc: { _id: 'c1', _rev: '1-a', type: DOC_TYPES.CONTACT, name: 'C' } },
           { doc: { _id: 'r1', _rev: '1-b', type: 'data_record', form: 'visit' } },
           { doc: { _id: 'f1', _rev: '1-c', type: 'feedback' } }, // not archivable
           { doc: null }, // missing
@@ -876,7 +877,7 @@ describe('Sentinel archiving lib', () => {
         include_docs: true,
       }]);
       expect(db.archive.bulkDocs.args[0][0]).to.deep.equal([
-        { _id: 'c1', _rev: '1-a', type: 'contact', name: 'C', archive_date: 424242 },
+        { _id: 'c1', _rev: '1-a', type: DOC_TYPES.CONTACT, name: 'C', archive_date: 424242 },
         { _id: 'r1', _rev: '1-b', type: 'data_record', form: 'visit', archive_date: 424242 },
       ]);
       expect(db.archive.bulkDocs.args[0][1]).to.deep.equal({ new_edits: false });

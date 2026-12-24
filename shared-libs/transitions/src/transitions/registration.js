@@ -486,7 +486,7 @@ const addPatient = (options) => {
   };
 
   if (options.params.contact_type) {
-    patient.type = 'contact';
+    patient.type = DOC_TYPES.CONTACT;
     patient.contact_type = options.params.contact_type;
   } else {
     patient.type = 'person';
@@ -557,7 +557,7 @@ const addPlace = (options) => {
   if (contactTypesUtils.isHardcodedType(options.params.contact_type)) {
     place.type = options.params.contact_type;
   } else {
-    place.type = 'contact';
+    place.type = DOC_TYPES.CONTACT;
     place.contact_type = options.params.contact_type;
   }
 

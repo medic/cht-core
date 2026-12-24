@@ -9,7 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { MobileTooltipDirective } from '@mm-directives/mobile-tooltip.directive';
 import { CHTDatasourceService } from '@mm-services/cht-datasource.service';
 import { CHTDatasourceService as CHTDatasourceServiceStub } from './stubs/cht-datasource.service';
-import { CONTACT_TYPES } from '@medic/constants';
+import { CONTACT_TYPES, DOC_TYPES } from '@medic/constants';
 import { FormConfig, FormType } from '@mm-services/form/form-config';
 
 const DEFAULT_FORM_ID = 'cht-form-id';
@@ -170,7 +170,7 @@ export class AppComponent {
     if (contactType) {
       const typeFields = this.HARDCODED_TYPES.includes(contactType)
         ? { type: contactType }
-        : { type: 'contact', contact_type: contactType };
+        : { type: DOC_TYPES.CONTACT, contact_type: contactType };
       const { preparedDocs } = await this.enketoService.saveContact(this.enketoForm!, typeFields);
       return preparedDocs;
     }

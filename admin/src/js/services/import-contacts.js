@@ -1,3 +1,5 @@
+const constants = require('@medic/constants');
+
 angular.module('services').factory('ImportContacts',
   function(
     $http,
@@ -40,7 +42,7 @@ angular.module('services').factory('ImportContacts',
           if (type === 'person') {
             person.type = type;
           } else {
-            person.type = 'contact';
+            person.type = constants.DOC_TYPES.CONTACT;
             person.contact_type = type;
           }
           return DB()
