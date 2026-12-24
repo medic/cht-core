@@ -13,7 +13,6 @@ const auth = require('./auth');
 const prometheusMiddleware = require('prometheus-api-metrics');
 const rateLimiterMiddleware = require('./middleware/rate-limiter');
 const logger = require('@medic/logger');
-const audit = require('@medic/audit');
 const isClientHuman = require('./is-client-human');
 
 const port = typeof environment.port !== 'undefined' && environment.port !== null ? `:${environment.port}` : '';
@@ -76,6 +75,7 @@ const appPrefix = `${routePrefix}_design/${environment.ddoc}/_rewrite/`;
 const adminAppPrefix = `${routePrefix}_design/medic-admin/_rewrite{/{*path}}`;
 const adminAppReg = new RegExp(`/${environment.db}/_design/medic-admin/_rewrite/`);
 const serverUtils = require('./server-utils');
+const { copyProxyHeaders, sendJsonResponse } = require('./proxy-response');
 const crypto = require('node:crypto');
 const compression = require('compression');
 const cookie = require('./services/cookie');
@@ -993,21 +993,6 @@ const writeParsedBody = (proxyReq, req) => {
   }
 };
 
-const copyProxyHeaders = (proxyRes, res) => {
-  if (!res.headersSent) {
-    res.statusCode = proxyRes.statusCode;
-    if (proxyRes.statusMessage) {
-      res.statusMessage = proxyRes.statusMessage;
-    }
-
-    _.each(proxyRes.headers, (value, key) => {
-      if (value !== undefined) {
-        res.setHeader(String(key).trim(), value);
-      }
-    });
-  }
-};
-
 /*
 A service worker can't have a scope broader than its own location.
 To give our service worker control of all resources, create an alias at root.
@@ -1127,19 +1112,7 @@ proxyForAuth.on('proxyRes', (proxyRes, req, res) => {
     return serverUtils.notLoggedIn(req, res);
   }
 
-  copyProxyHeaders(proxyRes, res);
-  let body = Buffer.from('');
-  proxyRes.on('data', data => (body = Buffer.concat([body, data])));
-
-  proxyRes.on('end', () => {
-    body = JSON.parse(body.toString());
-    if (res.interceptResponse) {
-      body = res.interceptResponse(req, res, body);
-    }
-    res.json(body);
-
-    audit.expressCallback(req, body, asyncLocalStorage.getRequest());
-  });
+  sendJsonResponse(proxyRes, req, res);
 });
 
 proxyForAuth.on('proxyRes', infodoc.update);
