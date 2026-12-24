@@ -591,8 +591,28 @@ const loadNextInfiniteScrollPage = async (elementTag, timeout = 15000) => {
   );
 };
 
+const errorLogSelectors = {
+  message: () => $('error-log .error-message'),
+  details: () => $('error-log .error-details'),
+  detailsToggle: () => $('error-log .error-details-toggle'),
+};
+
+const getErrorLogSummary = async () => {
+  await errorLogSelectors.message().waitForDisplayed();
+  return {
+    message: await errorLogSelectors.message().getText(),
+    areDetailsDisplayed: await errorLogSelectors.details().isDisplayed(),
+  };
+};
+
 const getErrorLog = async () => {
   await $('error-log').waitForDisplayed();
+
+  // Offline users see the technical details only after they open them.
+  if (!await errorLogSelectors.details().isDisplayed()) {
+    await errorLogSelectors.detailsToggle().click();
+    await errorLogSelectors.details().waitForDisplayed();
+  }
 
   const errorMessage = await $('.error-details span').getText();
   const userDetails = await $$('.error-details dl dd');
@@ -697,6 +717,7 @@ module.exports = {
   isMenuOptionEnabled,
   isMenuOptionVisible,
   loadNextInfiniteScrollPage,
+  getErrorLogSummary,
   getErrorLog,
   createFormDoc,
   reloadSession,
