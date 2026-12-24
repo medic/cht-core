@@ -1,3 +1,4 @@
+import { DOC_TYPES } from '@medic/constants';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TranslateFakeLoader, TranslateLoader, TranslateModule } from '@ngx-translate/core';
 import moment from 'moment';
@@ -196,7 +197,7 @@ describe('AppComponent', () => {
     const actualContext = enketoService.renderForm.args[0][0];
     expect(actualContext).to.deep.include({
       selector: `#${formId}`,
-      type: 'contact',
+      type: DOC_TYPES.CONTACT,
       instanceData: content,
       contactSummary: { id: 'contact-summary', context: contactSummary }
     });
@@ -205,7 +206,7 @@ describe('AppComponent', () => {
     expect(actualContext.valuechangeListener).to.exist;
     expect(actualContext.formConfig).to.deep.include({
       doc: { _id: formId },
-      type: 'contact',
+      type: DOC_TYPES.CONTACT,
       html: FORM_HTML,
       model: formModel,
       repeatPaths: []
@@ -421,7 +422,7 @@ describe('AppComponent', () => {
     const actualContext = enketoService.renderForm.args[0][0];
     expect(actualContext).to.deep.include({
       selector: `#${formId}`,
-      type: 'contact',
+      type: DOC_TYPES.CONTACT,
       instanceData: content,
       contactSummary: { id: 'contact-summary', context: contactSummary }
     });
@@ -430,7 +431,7 @@ describe('AppComponent', () => {
     expect(actualContext.valuechangeListener).to.exist;
     expect(actualContext.formConfig).to.deep.include({
       doc: { _id: formId },
-      type: 'contact',
+      type: DOC_TYPES.CONTACT,
       html: FORM_HTML,
       model: formModel,
       repeatPaths: []
@@ -689,7 +690,7 @@ describe('AppComponent', () => {
     expect(enketoService.saveContact.callCount).to.equal(1);
     expect(enketoService.saveContact.args[0]).to.deep.equal([
       enketoForm,
-      { type: 'contact', contact_type: 'custom_contact' }
+      { type: DOC_TYPES.CONTACT, contact_type: 'custom_contact' }
     ]);
     expect(actualSubmittedDocs).to.deep.equal(expectedDocs);
   }));

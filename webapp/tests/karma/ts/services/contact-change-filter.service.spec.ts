@@ -462,7 +462,7 @@ describe('ContactChangeFilter service', () => {
         fields: { visited_contact_uuid: 'visited' },
       })).to.equal(false);
       expect(service.isVisitReport({
-        type: 'contact',
+        type: DOC_TYPES.CONTACT,
         form: 'home_visit',
         fields: { visited_contact_uuid: 'visited' },
       })).to.equal(false);

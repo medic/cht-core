@@ -25,7 +25,7 @@ import { FormValidationError } from '@mm-services/enketo.service';
 import { GlobalActions } from '@mm-actions/global';
 import { TelemetryService } from '@mm-services/telemetry.service';
 import { Contact, Qualifier } from '@medic/cht-datasource';
-import { CONTACT_TYPES } from '@medic/constants';
+import { CONTACT_TYPES, DOC_TYPES } from '@medic/constants';
 
 
 describe('ContactsEdit component', () => {
@@ -56,7 +56,8 @@ describe('ContactsEdit component', () => {
     contactTypesService = {
       get: sinon.stub().resolves(),
       getChildren: sinon.stub().resolves(),
-      getTypeId: sinon.stub().callsFake(contact => contact?.type === 'contact' ? contact.contact_type : contact?.type),
+      getTypeId: sinon.stub().callsFake(contact => contact?.type === DOC_TYPES.CONTACT
+        ? contact.contact_type : contact?.type),
     };
     translateService = { get: sinon.stub().resolvesArg(0) };
     dbGet = sinon.stub().resolves();
@@ -83,7 +84,7 @@ describe('ContactsEdit component', () => {
       saveContact: sinon.stub(),
       loadContactSummary: loadContactSummary,
     };
-    getFormConfig = sinon.stub().resolves({ doc: {}, type: 'contact' });
+    getFormConfig = sinon.stub().resolves({ doc: {}, type: DOC_TYPES.CONTACT });
     stopPerformanceTrackStub = sinon.stub();
     performanceService = { track: sinon.stub().returns({ stop: stopPerformanceTrackStub }) };
     lineageModelGeneratorService = { contact: sinon.stub().resolves({ doc: {} }) };
@@ -331,8 +332,8 @@ describe('ContactsEdit component', () => {
           create_form: 'other_create',
           create_key: 'other_key',
         });
-      const randomConfig = { doc: { _id: 'random_create', the: 'form' }, type: 'contact' };
-      const otherConfig = { doc: { _id: 'other_create' }, type: 'contact' };
+      const randomConfig = { doc: { _id: 'random_create', the: 'form' }, type: DOC_TYPES.CONTACT };
+      const otherConfig = { doc: { _id: 'other_create' }, type: DOC_TYPES.CONTACT };
       getFormConfig
         .withArgs('contact', 'random_create')
         .resolves(randomConfig)
@@ -347,7 +348,7 @@ describe('ContactsEdit component', () => {
       expect(formService.render.args[0][0]).to.deep.include({
         selector: '#contact-form',
         formConfig: randomConfig,
-        instanceData: { random: { type: 'contact', contact_type: 'random', parent: 'the_district' } },
+        instanceData: { random: { type: DOC_TYPES.CONTACT, contact_type: 'random', parent: 'the_district' } },
         titleKey: 'random',
       });
 
@@ -364,7 +365,7 @@ describe('ContactsEdit component', () => {
       expect(formService.render.args[1][0]).to.deep.include({
         selector: '#contact-form',
         formConfig: otherConfig,
-        instanceData: { other: { type: 'contact', contact_type: 'other', parent: 'the_district' } },
+        instanceData: { other: { type: DOC_TYPES.CONTACT, contact_type: 'other', parent: 'the_district' } },
         titleKey: 'other_key',
       });
     }));
@@ -495,7 +496,7 @@ describe('ContactsEdit component', () => {
         getContact
           .withArgs(Qualifier.byUuid('the_district'))
           .resolves({ _id: 'the_district', type: CONTACT_TYPES.CLINIC });
-        const formConfig = { doc: { _id: 'clinic_create_form_id', the: 'form' }, type: 'contact' };
+        const formConfig = { doc: { _id: 'clinic_create_form_id', the: 'form' }, type: DOC_TYPES.CONTACT };
         getFormConfig.resolves(formConfig);
 
         await createComponent();
@@ -514,7 +515,13 @@ describe('ContactsEdit component', () => {
         expect(formService.render.args[0][0]).to.deep.include({
           selector: '#contact-form',
           formConfig,
-          instanceData: { clinic: { type: 'contact', contact_type: CONTACT_TYPES.CLINIC, parent: 'the_district' } },
+          instanceData: {
+            clinic: {
+              type: DOC_TYPES.CONTACT,
+              contact_type: CONTACT_TYPES.CLINIC,
+              parent: 'the_district',
+            },
+          },
           titleKey: 'clinic_create_key',
         });
         expect(component.contentError).to.equal(false);
@@ -533,7 +540,7 @@ describe('ContactsEdit component', () => {
           create_form: 'district_create_form_id',
           create_key: 'district_create_key',
         });
-        const formConfig = { doc: { _id: 'district_create_form_id', the: 'form' }, type: 'contact' };
+        const formConfig = { doc: { _id: 'district_create_form_id', the: 'form' }, type: DOC_TYPES.CONTACT };
         getFormConfig.resolves(formConfig);
 
         await createComponent();
@@ -552,7 +559,7 @@ describe('ContactsEdit component', () => {
         expect(formService.render.args[0][0]).to.deep.include({
           selector: '#contact-form',
           formConfig,
-          instanceData: { district_hospital: { type: 'contact',
+          instanceData: { district_hospital: { type: DOC_TYPES.CONTACT,
             contact_type: CONTACT_TYPES.DISTRICT_HOSPITAL, parent: '' } },
           titleKey: 'district_create_key',
         });
@@ -646,7 +653,7 @@ describe('ContactsEdit component', () => {
           create_form: 'patient_create_form',
           edit_key: 'patient_edit_key',
         });
-        const formConfig = { doc: { _id: 'patient_edit_form', form: true }, type: 'contact' };
+        const formConfig = { doc: { _id: 'patient_edit_form', form: true }, type: DOC_TYPES.CONTACT };
         getFormConfig.resolves(formConfig);
         await createComponent();
         await fixture.whenStable();
@@ -680,7 +687,7 @@ describe('ContactsEdit component', () => {
         lineageModelGeneratorService.contact.resolves({
           doc: {
             _id: 'the_clinic',
-            type: 'contact',
+            type: DOC_TYPES.CONTACT,
             contact_type: 'a_clinic_type',
           },
         });
@@ -688,7 +695,7 @@ describe('ContactsEdit component', () => {
           create_form: 'a_clinic_type_create_form',
           edit_key: 'edit_key',
         });
-        const formConfig = { doc: { _id: 'a_clinic_type_create_form', data: true }, type: 'contact' };
+        const formConfig = { doc: { _id: 'a_clinic_type_create_form', data: true }, type: DOC_TYPES.CONTACT };
         getFormConfig.resolves(formConfig);
         await createComponent();
         await fixture.whenStable();
@@ -700,7 +707,13 @@ describe('ContactsEdit component', () => {
         expect(formService.render.args[0][0]).to.deep.include({
           selector: '#contact-form',
           formConfig,
-          instanceData: { a_clinic_type: { type: 'contact', contact_type: 'a_clinic_type', _id: 'the_clinic' } },
+          instanceData: {
+            a_clinic_type: {
+              type: DOC_TYPES.CONTACT,
+              contact_type: 'a_clinic_type',
+              _id: 'the_clinic',
+            },
+          },
           titleKey: 'edit_key',
         });
         expect(component.enketoContact).to.deep.equal({
@@ -732,7 +745,7 @@ describe('ContactsEdit component', () => {
           edit_form: 'the correct_edit_form',
           edit_key: 'edit_key',
         });
-        const formConfig = { doc: { _id: 'the correct_edit_form', data: true }, type: 'contact' };
+        const formConfig = { doc: { _id: 'the correct_edit_form', data: true }, type: DOC_TYPES.CONTACT };
         getFormConfig.resolves(formConfig);
 
         await createComponent();
@@ -817,7 +830,7 @@ describe('ContactsEdit component', () => {
           create_form: 'person_create_form',
           create_key: 'person_create_key',
         });
-        getFormConfig.resolves({ doc: { _id: 'person_create_form', form: true }, type: 'contact' });
+        getFormConfig.resolves({ doc: { _id: 'person_create_form', form: true }, type: DOC_TYPES.CONTACT });
 
         await createComponent();
         tick();
@@ -842,7 +855,7 @@ describe('ContactsEdit component', () => {
           edit_form: 'person_edit_form',
           edit_key: 'person_edit_key',
         });
-        getFormConfig.resolves({ doc: { _id: 'person_edit_form', form: true }, type: 'contact' });
+        getFormConfig.resolves({ doc: { _id: 'person_edit_form', form: true }, type: DOC_TYPES.CONTACT });
         const attachmentBlob = { attachment: 'blob' };
         getAttachment.resolves(attachmentBlob);
         const base64 = 'base64';
@@ -884,7 +897,7 @@ describe('ContactsEdit component', () => {
           edit_form: 'person_edit_form',
           edit_key: 'person_edit_key',
         });
-        getFormConfig.resolves({ doc: { _id: 'person_edit_form', form: true }, type: 'contact' });
+        getFormConfig.resolves({ doc: { _id: 'person_edit_form', form: true }, type: DOC_TYPES.CONTACT });
 
         await createComponent();
         tick();
@@ -917,7 +930,7 @@ describe('ContactsEdit component', () => {
           edit_form: 'person_edit_form',
           edit_key: 'person_edit_key',
         });
-        getFormConfig.resolves({ doc: { _id: 'person_edit_form', form: true }, type: 'contact' });
+        getFormConfig.resolves({ doc: { _id: 'person_edit_form', form: true }, type: DOC_TYPES.CONTACT });
         const expectedError = new Error('some error');
         getAttachment.onFirstCall().rejects(expectedError);
 
@@ -1016,7 +1029,7 @@ describe('ContactsEdit component', () => {
       getContact
         .withArgs(Qualifier.byUuid('the_district'))
         .resolves({ _id: 'the_district', type: CONTACT_TYPES.CLINIC });
-      getFormConfig.resolves({ doc: { _id: 'clinic_create_form_id', the: 'form' }, type: 'contact' });
+      getFormConfig.resolves({ doc: { _id: 'clinic_create_form_id', the: 'form' }, type: DOC_TYPES.CONTACT });
       const form = { the: 'form instance' };
       formService.render.resolves(form);
 
@@ -1068,7 +1081,7 @@ describe('ContactsEdit component', () => {
         edit_form: 'person_edit_form_id',
         create_key: 'person_create_key',
       });
-      getFormConfig.resolves({ doc: { _id: 'person_edit_form_id', the: 'form' }, type: 'contact' });
+      getFormConfig.resolves({ doc: { _id: 'person_edit_form_id', the: 'form' }, type: DOC_TYPES.CONTACT });
       const form = { the: 'form instance' };
       formService.render.resolves(form);
 
@@ -1112,7 +1125,7 @@ describe('ContactsEdit component', () => {
       lineageModelGeneratorService.contact.resolves({
         doc: {
           _id: 'the_patient',
-          type: 'contact',
+          type: DOC_TYPES.CONTACT,
           contact_type: 'patient',
         }
       });
@@ -1120,7 +1133,7 @@ describe('ContactsEdit component', () => {
         create_form: 'patient_create_form_id',
         create_key: 'patient_create_key',
       });
-      getFormConfig.resolves({ doc: { _id: 'patient_create_form_id', the: 'form' }, type: 'contact' });
+      getFormConfig.resolves({ doc: { _id: 'patient_create_form_id', the: 'form' }, type: DOC_TYPES.CONTACT });
       const form = { the: 'form instance' };
       formService.render.resolves(form);
 
@@ -1169,7 +1182,7 @@ describe('ContactsEdit component', () => {
       getContact
         .withArgs(Qualifier.byUuid('the_district'))
         .resolves({ _id: 'the_district', type: CONTACT_TYPES.CLINIC });
-      getFormConfig.resolves({ doc: { _id: 'clinic_create_form_id', the: 'form' }, type: 'contact' });
+      getFormConfig.resolves({ doc: { _id: 'clinic_create_form_id', the: 'form' }, type: DOC_TYPES.CONTACT });
       const form = { the: 'form instance' };
       formService.render.resolves(form);
 
@@ -1211,7 +1224,7 @@ describe('ContactsEdit component', () => {
       getContact
         .withArgs(Qualifier.byUuid('the_district'))
         .resolves({ _id: 'the_district', type: CONTACT_TYPES.CLINIC });
-      getFormConfig.resolves({ doc: { _id: 'clinic_create_form_id', the: 'form' }, type: 'contact' });
+      getFormConfig.resolves({ doc: { _id: 'clinic_create_form_id', the: 'form' }, type: DOC_TYPES.CONTACT });
       const form = { the: 'form instance' };
       formService.render.resolves(form);
       const setEnketoError = sinon.stub(GlobalActions.prototype, 'setEnketoError');
@@ -1269,7 +1282,7 @@ describe('ContactsEdit component', () => {
       getContact
         .withArgs(Qualifier.byUuid('the_district'))
         .resolves({ _id: 'the_district', type: CONTACT_TYPES.CLINIC });
-      getFormConfig.resolves({ doc: { _id: 'clinic_create_form_id', the: 'form' }, type: 'contact' });
+      getFormConfig.resolves({ doc: { _id: 'clinic_create_form_id', the: 'form' }, type: DOC_TYPES.CONTACT });
       const form = { the: 'form instance' };
       formService.render.resolves(form);
       const setEnketoError = sinon.stub(GlobalActions.prototype, 'setEnketoError');

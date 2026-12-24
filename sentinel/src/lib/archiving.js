@@ -94,7 +94,7 @@ const readIds = async (job) => {
  */
 const canArchive = (doc) => {
   const archivableDocTypes = [
-    'contact',
+    constants.DOC_TYPES.CONTACT,
     ...contactTypesUtils.HARDCODED_TYPES,
     constants.DOC_TYPES.DATA_RECORD,
     'task',

@@ -34,6 +34,7 @@ import { ContactsService } from '@mm-services/contacts.service';
 import { PerformanceService } from '@mm-services/performance.service';
 import { CustomResourceService } from '@mm-services/custom-resource.service';
 import { FormConfig } from '@mm-services/form/form-config';
+import { DOC_TYPES } from '@medic/constants';
 
 /**
  * Service for interacting with forms. This is the primary entry-point for CHT code to render forms and save the
@@ -424,7 +425,7 @@ export class FormService {
       const { docId, type } = contactInfo;
       const typeFields = this.contactTypesService.isHardcodedType(type)
         ? { type }
-        : { type: 'contact', contact_type: type };
+        : { type: DOC_TYPES.CONTACT, contact_type: type };
 
       const defaultData = docId ? await this.getContact(Qualifier.byUuid(docId)) : typeFields;
       const docs = await this.enketoService.saveContact(enketoForm, defaultData!);

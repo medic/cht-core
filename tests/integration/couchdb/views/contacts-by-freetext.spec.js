@@ -1,6 +1,7 @@
 const utils = require('@utils');
 const nouveau = require('@medic/nouveau');
 const { expect } = require('chai');
+const { DOC_TYPES } = require('@medic/constants');
 
 describe('contacts_by_freetext', () => {
   let ids;
@@ -14,7 +15,7 @@ describe('contacts_by_freetext', () => {
     {
       // Short custom contact_type must still be indexed
       _id: 'fxt_contact_short_type',
-      type: 'contact',
+      type: DOC_TYPES.CONTACT,
       contact_type: 'hh',
       name: 'fxtshorttype',
     },
@@ -35,14 +36,14 @@ describe('contacts_by_freetext', () => {
     {
       // type=contact with a null contact_type must not break indexing; the contact stays findable
       _id: 'fxt_contact_null_type',
-      type: 'contact',
+      type: DOC_TYPES.CONTACT,
       contact_type: null,
       name: 'fxtnulltype',
     },
     {
       // type=contact with no contact_type property must not break indexing; the contact stays findable
       _id: 'fxt_contact_no_type',
-      type: 'contact',
+      type: DOC_TYPES.CONTACT,
       name: 'fxtnotype',
     },
   ];

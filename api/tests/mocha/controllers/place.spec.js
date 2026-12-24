@@ -1,3 +1,5 @@
+const { DOC_TYPES } = require('@medic/constants');
+
 const sinon = require('sinon');
 const { expect } = require('chai');
 const { Place, Qualifier} = require('@medic/cht-datasource');
@@ -187,7 +189,7 @@ describe('Place Controller', () => {
           name: 'test-user',
           _id: '123',
           rev: '1-rev',
-          type: 'contact',
+          type: DOC_TYPES.CONTACT,
           contact_type: 'place',
           parent: {
             _id: '1'

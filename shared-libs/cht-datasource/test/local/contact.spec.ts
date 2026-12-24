@@ -11,6 +11,7 @@ import * as Nouveau from '../../src/local/libs/nouveau';
 import * as Qualifier from '../../src/qualifier';
 import { END_OF_ALPHABET_MARKER } from '../../src/libs/constants';
 import { InvalidArgumentError } from '../../src';
+import { DOC_TYPES } from '@medic/constants';
 
 describe('local contact', () => {
   let localContext: LocalDataContext.LocalDataContext;
@@ -441,7 +442,7 @@ describe('local contact', () => {
 
         it('drops rows that are not contacts, matching the doc-returning path', async () => {
           const unconfigured = {
-            _id: 'unconfigured', _rev: '1', type: 'contact', contact_type: 'not-in-settings'
+            _id: 'unconfigured', _rev: '1', type: DOC_TYPES.CONTACT, contact_type: 'not-in-settings'
           };
           const contact = { _id: 'person', _rev: '1', type: 'person' };
           isContact.withArgs(settings, unconfigured).returns(false);

@@ -1,3 +1,5 @@
+const { DOC_TYPES } = require('@medic/constants');
+
 const sinon = require('sinon');
 const { expect } = require('chai');
 const { Person, Qualifier } = require('@medic/cht-datasource');
@@ -182,7 +184,7 @@ describe('Person Controller', () => {
           name: 'test-user',
           _id: '123',
           rev: '1-rev',
-          type: 'contact',
+          type: DOC_TYPES.CONTACT,
           contact_type: 'person',
           parent: 'p1',
           reported_date: 12312312

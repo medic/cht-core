@@ -1,4 +1,5 @@
 const { expect } = require('chai');
+const { DOC_TYPES } = require('@medic/constants');
 const {
   summarise,
   summariseContact,
@@ -190,7 +191,7 @@ describe('summary lib', () => {
       const doc = {
         _id: 'contact-1',
         _rev: '2-def',
-        type: 'contact',
+        type: DOC_TYPES.CONTACT,
         contact_type: 'patient',
         phone: '+123',
         parent: { _id: 'f', parent: { _id: 'g' } },
@@ -202,7 +203,7 @@ describe('summary lib', () => {
         _rev: '2-def',
         name: '+123',
         phone: '+123',
-        type: 'contact',
+        type: DOC_TYPES.CONTACT,
         contact_type: 'patient',
         contact: undefined,
         lineage: ['f', 'g'],
@@ -265,8 +266,8 @@ describe('summary lib', () => {
     });
 
     it('dispatches to summariseContact for configurable contact types', () => {
-      const doc = { _id: 'c1', _rev: '1', type: 'contact', contact_type: 'patient' };
-      expect(summarise(doc)).to.include({ _id: 'c1', type: 'contact', contact_type: 'patient' });
+      const doc = { _id: 'c1', _rev: '1', type: DOC_TYPES.CONTACT, contact_type: 'patient' };
+      expect(summarise(doc)).to.include({ _id: 'c1', type: DOC_TYPES.CONTACT, contact_type: 'patient' });
     });
 
     it('dispatches to summariseContact for hardcoded contact types', () => {

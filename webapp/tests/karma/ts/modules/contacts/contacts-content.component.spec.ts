@@ -426,7 +426,7 @@ describe('Contacts content component', () => {
         const changesFilter = changesService.subscribe.args[0][0].filter;
         const change = {
           doc: {
-            type: 'contact',
+            type: DOC_TYPES.CONTACT,
             fields: { visited_contact_uuid: 'a-displayed-child' },
           },
         };
