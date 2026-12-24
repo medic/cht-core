@@ -169,6 +169,10 @@ describe('Contact details page.', () => {
     it('should show error log for bad config', async () => {
       await commonPage.goToPeople(patient._id);
 
+      const { message, areDetailsDisplayed } = await commonPage.getErrorLogSummary();
+      expect(message).to.include('Your data is safe');
+      expect(areDetailsDisplayed).to.be.true;
+
       const { errorMessage, url, username, errorStack } = await commonPage.getErrorLog();
 
       expect(username).to.equal(constants.USERNAME);

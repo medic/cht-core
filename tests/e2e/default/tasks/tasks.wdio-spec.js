@@ -136,6 +136,10 @@ describe('Tasks', () => {
     await loginPage.login(chw);
 
     await commonPage.goToTasks();
+    const { message, areDetailsDisplayed } = await commonPage.getErrorLogSummary();
+    expect(message).to.include('Your data is safe');
+    expect(areDetailsDisplayed).to.be.false;
+
     const { errorMessage, url, username, errorStack } = await commonPage.getErrorLog();
     expect(username).to.equal(chw.username);
     expect(url).to.equal('localhost');
