@@ -1,5 +1,6 @@
 const db = require('../db');
 const infodoc = require('@medic/infodoc');
+const logger = require('@medic/logger');
 infodoc.initLib(db.medic, db.sentinel);
 
 module.exports = {
@@ -13,7 +14,12 @@ module.exports = {
       let body = Buffer.from('');
       proxyRes.on('data', data => (body = Buffer.concat([body, data])));
       proxyRes.on('end', () => {
-        body = JSON.parse(body.toString());
+        try {
+          body = JSON.parse(body.toString());
+        } catch (err) {
+          logger.warn('Skipping infodoc update, invalid JSON in the CouchDB response: %o', err);
+          return;
+        }
 
         if (body.id && body.ok && !req.body._deleted) {
           // Single successful write
