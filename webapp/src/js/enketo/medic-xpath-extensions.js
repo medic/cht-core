@@ -171,6 +171,7 @@ const stripSpace = (s) => getValue(s).toString().trim().replace(/\s/g, '');
 
 const luhn = function (number, expLength) {
   number = stripSpace(number);
+  expLength = getValue(expLength);
 
   if (!/^\d+$/.test(number) || (expLength && number.length !== expLength)) {
     return XPR.bool(false);

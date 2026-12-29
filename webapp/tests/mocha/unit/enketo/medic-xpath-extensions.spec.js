@@ -396,12 +396,17 @@ describe('medic-xpath-extensions', function () {
 
     it('should return true for a valid South African ID number', () => {
       const idNumber = { t: 'arr', v: [{ textContent: '6505285125086' }] };
-      const result = test(idNumber, 13);
+      const result = test(idNumber, { t: 'num', v: 13 });
       assert.strictEqual(result.v, true);
     });
     it('should return false for an South African ID number that does not contain 13 digits', () => {
       const idNumber = { t: 'arr', v: [{ textContent: '650528512508' }] };
-      const result = test(idNumber, 13);
+      const result = test(idNumber, { t: 'num', v: 13 });
+      assert.strictEqual(result.v, false);
+    });
+    it('should return false when a valid number does not match the evaluator-provided length', () => {
+      const idNumber = { t: 'arr', v: [{ textContent: '6505285125086' }] };
+      const result = test(idNumber, { t: 'num', v: 12 });
       assert.strictEqual(result.v, false);
     });
     it('should return false for an invalid South African ID number ', () => {
