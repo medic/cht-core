@@ -15,14 +15,18 @@ describe('medic-xpath-extensions', function () {
     const getTimeZoneOffset = Date.prototype.getTimezoneOffset;
     afterEach(() => Date.prototype.getTimezoneOffset = getTimeZoneOffset);
 
-    it('returns the time zone offset in hours when given a time zone difference in minutes', function () {
-      Date.prototype.getTimezoneOffset = () => -60;
-      assert.equal(medicXpathExtensions.getTimezoneOffsetAsTime(new Date()), '+01:00');
-    });
-
-    it('returns a negative time zone offset when given a positive time zone difference', function () {
-      Date.prototype.getTimezoneOffset = () => 60;
-      assert.equal(medicXpathExtensions.getTimezoneOffsetAsTime(new Date()), '-01:00');
+    [
+      [-60, '+01:00', 'a whole-hour offset east of UTC'],
+      [60, '-01:00', 'a whole-hour offset west of UTC'],
+      [-330, '+05:30', 'India Standard Time'],
+      [-345, '+05:45', 'Nepal Time'],
+      [-570, '+09:30', 'Australian Central Standard Time'],
+      [210, '-03:30', "Newfoundland's half-hour offset"]
+    ].forEach(([offset, expected, description]) => {
+      it(`returns the correct time zone offset for ${description}`, function () {
+        Date.prototype.getTimezoneOffset = () => offset;
+        assert.equal(medicXpathExtensions.getTimezoneOffsetAsTime(new Date()), expected);
+      });
     });
   });
 
