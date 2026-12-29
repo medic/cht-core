@@ -62,7 +62,7 @@ const getTimezoneOffsetAsTime = function (date) {
   const offsetMinutesTotal = date.getTimezoneOffset();
 
   const direction = (offsetMinutesTotal < 0) ? '+' : '-';
-  const hours = pad2(Math.abs(Math.floor(offsetMinutesTotal / 60)));
+  const hours = pad2(Math.floor(Math.abs(offsetMinutesTotal) / 60));
   const minutes = pad2(Math.abs(Math.floor(offsetMinutesTotal % 60)));
 
   return direction + hours + ':' + minutes;
