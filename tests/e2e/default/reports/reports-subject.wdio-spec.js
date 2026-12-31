@@ -5,6 +5,7 @@ const personFactory = require('@factories/cht/contacts/person');
 const loginPage = require('@page-objects/default/login/login.wdio.page');
 const commonPage = require('@page-objects/default/common/common.wdio.page');
 const reportsPage = require('@page-objects/default/reports/reports.wdio.page');
+const contactPage = require('@page-objects/default/contacts/contacts.wdio.page');
 const sentinelUtils = require('@utils/sentinel');
 const appSettings = require('./config/test-app_settings');
 const { CONTACT_TYPES, DOC_TYPES } = require('@medic/constants');
@@ -20,6 +21,13 @@ describe('Reports Subject', () => {
     phone: '+50689999999',
     patient_id: '123456',
     parent: {_id: clinic._id, parent: clinic.parent}
+  });
+
+  // Lives under the health center, not the submitter's clinic, so its lineage tells the two apart.
+  const uuidPatient = personFactory.build({
+    name: 'Uuid Patient',
+    patient_id: '987654',
+    parent: {_id: healthCenter._id, parent: healthCenter.parent}
   });
 
   const waitElementTextEquals = async (elementGetter, expectedText) => {
@@ -56,6 +64,21 @@ describe('Reports Subject', () => {
     expect(openReportInfo.lineage).to.equal(lineage);
     expect(openReportInfo.senderName).to.equal(senderName);
     expect(openReportInfo.senderPhone).to.equal(senderPhone);
+  };
+
+  const verifySubjectLink = async (contactId, contactName) => {
+    const subject = reportsPage.rightPanelSelectors.patientName();
+    expect(await subject.getTagName()).to.equal('a');
+    expect(await subject.getAttribute('href')).to.match(new RegExp(`#/contacts/${contactId}$`));
+
+    await subject.click();
+    await contactPage.waitForContactLoaded();
+    expect(await contactPage.contactCardSelectors.contactCardName().getText()).to.equal(contactName);
+    expect(await browser.getUrl()).to.contain(`/contacts/${contactId}`);
+  };
+
+  const verifySubjectNotLinked = async () => {
+    expect(await reportsPage.rightPanelSelectors.patientName().getTagName()).to.equal('span');
   };
 
   const createSmsReport = async (report, message, errors = [], ) => {
@@ -99,6 +122,7 @@ describe('Reports Subject', () => {
     await createSmsReport(report, `1!RR!${person.patient_id}`);
     await verifyListReportContent({ formName: 'REF_REF' });
     await verifyOpenReportContent({ formName: 'REF_REF', subject: person.name });
+    await verifySubjectLink(person._id, person.name);
   });
 
   it('should create a report using doc id', async () => {
@@ -112,6 +136,39 @@ describe('Reports Subject', () => {
     await createSmsReport(report, `1!RR!${person._id}`);
     await verifyListReportContent({ formName: 'REF_REF' });
     await verifyOpenReportContent({ formName: 'REF_REF', subject: person.name });
+    await verifySubjectLink(person._id, person.name);
+  });
+
+  it('should link to the contact when the subject is only in patient_uuid', async () => {
+    await utils.saveDocs([uuidPatient]);
+    const report = {
+      _id: 'REF_UUID_V',
+      form: 'RR',
+      type: DOC_TYPES.DATA_RECORD,
+      from: user.phone,
+      fields: { patient_uuid: uuidPatient._id }
+    };
+    await createSmsReport(report, `1!RR!${uuidPatient._id}`);
+    const lineage = `${healthCenter.name}${districtHospital.name}`;
+    await verifyListReportContent({ formName: 'REF_REF', subject: uuidPatient.name, lineage });
+    await verifyOpenReportContent({ formName: 'REF_REF', subject: uuidPatient.name, lineage });
+    await verifySubjectLink(uuidPatient._id, uuidPatient.name);
+  });
+
+  it('should link to the contact when patient_id is empty and patient_uuid is set', async () => {
+    await utils.saveDocs([uuidPatient]);
+    const report = {
+      _id: 'REF_UUID_E',
+      form: 'RR',
+      type: DOC_TYPES.DATA_RECORD,
+      from: user.phone,
+      fields: { patient_id: '', patient_uuid: uuidPatient._id }
+    };
+    await createSmsReport(report, `1!RR!${uuidPatient._id}`);
+    const lineage = `${healthCenter.name}${districtHospital.name}`;
+    await verifyListReportContent({ formName: 'REF_REF', subject: uuidPatient.name, lineage });
+    await verifyOpenReportContent({ formName: 'REF_REF', subject: uuidPatient.name, lineage });
+    await verifySubjectLink(uuidPatient._id, uuidPatient.name);
   });
 
   it('should create a report using unknown patient_id ', async () => {
@@ -125,6 +182,7 @@ describe('Reports Subject', () => {
     await createSmsReport(report, `1!RR!111111`);
     await verifyListReportContent({ formName: 'REF_REF', subject: 'Unknown subject' });
     await verifyOpenReportContent({ formName: 'REF_REF', subject: 'Unknown subject' });
+    await verifySubjectNotLinked();
   });
 
   it('should create a report using patient name', async () => {
