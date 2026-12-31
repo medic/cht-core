@@ -14,7 +14,7 @@ const antenatalForms = ['pregnancy_home_visit'];
 
 const deliveryForms = ['delivery'];
 
-const pregnancDangerSignForms = ['pregnancy', 'pregnancy_home_visit', 'pregnancy_danger_sign', 'pregannacy_danger_sign_follow_up'];
+const pregnancDangerSignForms = ['pregnancy', 'pregnancy_home_visit', 'pregnancy_danger_sign', 'pregnancy_danger_sign_follow_up'];
 
 
 const MAX_DAYS_IN_PREGNANCY = 42 * 7;
