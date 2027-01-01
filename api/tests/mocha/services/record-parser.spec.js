@@ -370,6 +370,20 @@ describe('record parser', () => {
     chai.expect(dateDoc.errors).to.deep.equal([]);
   });
 
+  it('JSON POST: ignore prototype-polluting keys', () => {
+    sinon.stub(config, 'get')
+      .withArgs('forms').returns(definitions.forms);
+
+    const payload = JSON.parse(
+      '{"_meta":{"form":"yyyy","from":"+888"},"facility_id":"zanzibar","year":2011,"month":8,"__proto__":{"polluted":true},"CONSTRUCTOR":{"polluted":true},"prototype":{"polluted":true}}'
+    );
+    const doc = records.createRecordByJSON(payload);
+
+    chai.expect(({}).polluted).to.equal(undefined);
+    chai.expect(doc.fields.facility_id).to.equal('zanzibar');
+    chai.expect(doc.errors).to.deep.equal([]);
+  });
+
   it('JSON POST: support reported_date _meta property', () => {
     sinon.stub(config, 'get')
       .withArgs('forms').returns(definitions.forms);

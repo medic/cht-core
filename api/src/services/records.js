@@ -202,6 +202,8 @@ const createByForm = (data, { locale }={}) => {
   return getDataRecord(formData, content);
 };
 
+const UNSAFE_JSON_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 const getFieldDefinition = (fields, key) => {
   if (Object.hasOwn(fields, key)) {
     return fields[key];
@@ -254,9 +256,12 @@ const createRecordByJSON = data => {
 
   const correctedData = {};
   Object.keys(data).forEach(k => {
+    const lowerKey = k.toLowerCase();
+    if (UNSAFE_JSON_KEYS.has(lowerKey)) {
+      return;
+    }
     const field = getFieldDefinition(formDefinition.fields, k);
-    data[k] = coerceJsonFieldValue(field, data[k]);
-    correctedData[k.toLowerCase()] = data[k];
+    correctedData[lowerKey] = coerceJsonFieldValue(field, data[k]);
   });
 
   return getDataRecord(correctedData, options);
