@@ -330,6 +330,60 @@ describe('record parser', () => {
     chai.expect(doc.fields.year).to.equal(2011);
   });
 
+  it('JSON POST: coerce mixed-case boolean and date fields', () => {
+    const forms = {
+      ...definitions.forms,
+      TESTDATE: {
+        meta: { code: 'TESTDATE' },
+        fields: {
+          visit_date: { type: 'date' },
+          confirmed: { type: 'boolean' }
+        }
+      }
+    };
+    sinon.stub(config, 'get')
+      .withArgs('forms').returns(forms);
+
+    const boolDoc = records.createRecordByJSON({
+      FaciLity_Id: 'zanzibar',
+      Year: 2011,
+      mOnth: 8,
+      Misoprostol_Administered: 1,
+      _meta: {
+        form: 'yyyy',
+        from: '+888'
+      }
+    });
+    chai.expect(boolDoc.fields.misoprostol_administered).to.equal(true);
+    chai.expect(boolDoc.errors).to.deep.equal([]);
+
+    const dateDoc = records.createRecordByJSON({
+      VISIT_DATE: '2026-01-15T00:00:00.000Z',
+      CONFIRMED: 0,
+      _meta: {
+        form: 'TESTDATE',
+        from: '+888'
+      }
+    });
+    chai.expect(dateDoc.fields.visit_date).to.equal(Date.parse('2026-01-15T00:00:00.000Z'));
+    chai.expect(dateDoc.fields.confirmed).to.equal(false);
+    chai.expect(dateDoc.errors).to.deep.equal([]);
+  });
+
+  it('JSON POST: ignore prototype-polluting keys', () => {
+    sinon.stub(config, 'get')
+      .withArgs('forms').returns(definitions.forms);
+
+    const payload = JSON.parse(
+      '{"_meta":{"form":"yyyy","from":"+888"},"facility_id":"zanzibar","year":2011,"month":8,"__proto__":{"polluted":true},"CONSTRUCTOR":{"polluted":true},"prototype":{"polluted":true}}'
+    );
+    const doc = records.createRecordByJSON(payload);
+
+    chai.expect(({}).polluted).to.equal(undefined);
+    chai.expect(doc.fields.facility_id).to.equal('zanzibar');
+    chai.expect(doc.errors).to.deep.equal([]);
+  });
+
   it('JSON POST: support reported_date _meta property', () => {
     sinon.stub(config, 'get')
       .withArgs('forms').returns(definitions.forms);

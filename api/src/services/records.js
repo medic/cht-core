@@ -202,6 +202,33 @@ const createByForm = (data, { locale }={}) => {
   return getDataRecord(formData, content);
 };
 
+const UNSAFE_JSON_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+const getFieldDefinition = (fields, key) => {
+  if (Object.hasOwn(fields, key)) {
+    return fields[key];
+  }
+  const lowerKey = key.toLowerCase();
+  return Object.hasOwn(fields, lowerKey) ? fields[lowerKey] : undefined;
+};
+
+const coerceJsonFieldValue = (field, value) => {
+  if (!field) {
+    return value;
+  }
+  if (field.type === 'date') {
+    // Of the data types we support, date is the only one that can't be natively supported in
+    // JSON. Convert it the same way smsparser does, into ms ts
+    return moment(value).valueOf();
+  }
+  if (field.type === 'boolean' && [1, 0].includes(value)) {
+    // Since in SMS we convert 1 and 0 into true and false we're going to do it here as well for
+    // consistency
+    return !!value;
+  }
+  return value;
+};
+
 const createRecordByJSON = data => {
   const required = ['form'];
 
@@ -229,19 +256,12 @@ const createRecordByJSON = data => {
 
   const correctedData = {};
   Object.keys(data).forEach(k => {
-    if (formDefinition.fields[k]) {
-      if (formDefinition.fields[k].type === 'date') {
-        // Of the data types we support, date is the only one that can't be natively supported in
-        // JSON. Convert it the same way smsparser does, into ms ts
-        data[k] = moment(data[k]).valueOf();
-      } else if (formDefinition.fields[k].type === 'boolean' && [1, 0].includes(data[k])) {
-        // Since in SMS we convert 1 and 0 into true and false we're going to do it here as well for
-        // consistency
-        data[k] = !!data[k];
-      }
+    const lowerKey = k.toLowerCase();
+    if (UNSAFE_JSON_KEYS.has(lowerKey)) {
+      return;
     }
-
-    correctedData[k.toLowerCase()] = data[k];
+    const field = getFieldDefinition(formDefinition.fields, k);
+    correctedData[lowerKey] = coerceJsonFieldValue(field, data[k]);
   });
 
   return getDataRecord(correctedData, options);
