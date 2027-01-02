@@ -57,6 +57,18 @@ describe('Bootstrap Translator', () => {
     });
   });
 
+  it('shows the metadata cleaning message in French to French users', () => {
+    translator._setTranslationData();
+    translator.setLocale('fr');
+    expect(translator.translate('PURGE_META')).to.eq('Nettoyage des métadonnées…');
+  });
+
+  it('does not show the French metadata cleaning message to Hindi users', () => {
+    translator._setTranslationData();
+    translator.setLocale('hi');
+    expect(translator.translate('PURGE_META')).to.eq('Cleaning metadata…');
+  });
+
   it('All translations provided', () => {
 
     // reset translation data
